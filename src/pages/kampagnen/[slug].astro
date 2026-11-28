@@ -286,21 +286,16 @@ const noindex = maprouletteUrl === undefined || data.visibility == 'hidden'
         )
       }
       {
-        data.maprouletteChallenge.enabled === true && data.remoteGeoJson && (
+        data.maprouletteChallenge.enabled === true && data.maprouletteChallenge.id && (
           <li>
             MapRoulette Daten:{' '}
-            <a href={`${data.remoteGeoJson}?download=true`} download target="_blank">
+            <a
+              href={`https://maproulette.org/api/v2/challenge/view/${data.maprouletteChallenge.id}?bbox=-180,-90,180,90`}
+              target="_blank"
+            >
               GeoJSON-Datei
             </a>{' '}
-            (Newline-delimited GeoJSON)
-          </li>
-        )
-      }
-      {
-        data.maprouletteChallenge.enabled === true && data.maprouletteChallenge.rebuildAt && (
-          <li>
-            Die Aufgaben in MapRoulette wurden zuletzt am{' '}
-            {new Date(data.maprouletteChallenge.rebuildAt).toLocaleString('de-DE')} aktualisiert.
+            (alle Aufgaben mit ihrem Status)
           </li>
         )
       }

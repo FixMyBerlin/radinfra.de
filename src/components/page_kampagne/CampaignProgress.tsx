@@ -3,8 +3,8 @@ import { useQuery } from '@tanstack/react-query'
 import { z } from 'astro/zod'
 import { useState } from 'react'
 import { twJoin } from 'tailwind-merge'
-import { maprouletteProjectId } from './maprouletteProjectId.const'
 
+// Public challenge endpoint, no login needed (https://maproulette.org/api/v2/challenge/{id})
 const progressSchema = z.object({
   total: z.number(),
   available: z.number(),
@@ -17,35 +17,34 @@ const progressSchema = z.object({
   answered: z.number(),
   validated: z.number(),
   disabled: z.number(),
-  avgTimeSpent: z.number(),
-  tasksWithTime: z.number(),
 })
+const challengeSchema = z.object({ completionMetrics: progressSchema })
 
-const getProxiedProgress = async (url: string) => {
+const getProgress = async (url: string) => {
   const response = await fetch(url)
   const json = await response.json()
 
-  const parsed = progressSchema.safeParse(json)
+  const parsed = challengeSchema.safeParse(json)
   if (parsed.success === false) {
     console.error('ERROR parsing response', json, parsed)
     return undefined
   }
-  return parsed.data
+  return parsed.data.completionMetrics
 }
 
 type Props = { challengeId: number }
 export const CampaignProgress = ({ challengeId }: Props) => {
   const [view, setView] = useState<'simple' | 'detailed'>('simple')
 
-  const url = `https://tilda-geo.de/api/maproulette/statistic-proxy/${challengeId}`
+  const url = `https://maproulette.org/api/v2/challenge/${challengeId}`
   const {
     data: progress,
     error,
     isLoading,
   } = useQuery(
     {
-      queryKey: ['progress', maprouletteProjectId],
-      queryFn: () => getProxiedProgress(url),
+      queryKey: ['progress', challengeId],
+      queryFn: () => getProgress(url),
     },
     queryClient,
   )

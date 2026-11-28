@@ -13,11 +13,9 @@ const HashtagsTransformSchema = z
 export const AstroLocalCampaignSchema = AstroTildaCampaignSchema.omit({
   pubDate: true,
   hashtags: true,
-  remoteGeoJson: true,
 }).merge(
   z.object({
     pubDate: InputDateTimeTransformSchema,
     hashtags: HashtagsTransformSchema,
-    remoteGeoJson: z.string().optional().nullable(),
   }),
 )
