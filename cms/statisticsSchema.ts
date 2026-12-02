@@ -15,6 +15,8 @@ const properties = z.object({
   id: z.string(),
   name: z.string(),
   level: z.enum(['4', '6']),
+  // OSM tag `de:regionalschluessel`; null where the boundary has none
+  regionalschluessel: z.string().nullable(),
   road_length: z
     .object({
       motorway: z.number(),
