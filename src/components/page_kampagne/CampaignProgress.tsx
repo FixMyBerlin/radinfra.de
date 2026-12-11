@@ -4,21 +4,20 @@ import { z } from 'astro/zod'
 import { useState } from 'react'
 import { twJoin } from 'tailwind-merge'
 
-// Public challenge endpoint, no login needed (https://maproulette.org/api/v2/challenge/{id})
-const progressSchema = z.object({
-  total: z.number(),
-  available: z.number(),
-  fixed: z.number(),
-  falsePositive: z.number(),
-  skipped: z.number(),
-  deleted: z.number(),
-  alreadyFixed: z.number(),
-  tooHard: z.number(),
-  answered: z.number(),
-  validated: z.number(),
-  disabled: z.number(),
+// Public challenge endpoint, no login needed (https://maproulette.org/api/v3/openapi.json, `ChallengeDto.counts`)
+// Closed tasks were removed by our weekly task upload and do not count.
+const countsSchema = z.object({
+  open: z.number(),
+  resolved: z.number(),
+  closed: z.number(),
+  by_resolution: z.object({
+    fixed: z.number(),
+    not_an_issue: z.number(),
+    already_fixed: z.number(),
+    cant_complete: z.number(),
+  }),
 })
-const challengeSchema = z.object({ completionMetrics: progressSchema })
+const challengeSchema = z.object({ counts: countsSchema })
 
 const getProgress = async (url: string) => {
   const response = await fetch(url)
@@ -29,14 +28,14 @@ const getProgress = async (url: string) => {
     console.error('ERROR parsing response', json, parsed)
     return undefined
   }
-  return parsed.data.completionMetrics
+  return parsed.data.counts
 }
 
 type Props = { challengeId: number }
 export const CampaignProgress = ({ challengeId }: Props) => {
   const [view, setView] = useState<'simple' | 'detailed'>('simple')
 
-  const url = `https://maproulette.org/api/v2/challenge/${challengeId}`
+  const url = `https://maproulette.org/api/v3/challenges/${challengeId}`
   const {
     data: progress,
     error,
@@ -49,25 +48,20 @@ export const CampaignProgress = ({ challengeId }: Props) => {
     queryClient,
   )
 
-  const total = progress?.total
+  const total = progress ? progress.open + progress.resolved : undefined
+  const byResolution = progress?.by_resolution
 
-  const done =
-    (progress?.fixed ?? 0) +
-    (progress?.alreadyFixed ?? 0) +
-    (progress?.falsePositive ?? 0) +
-    (progress?.skipped ?? 0) +
-    (progress?.tooHard ?? 0)
   const progressData = {
     simple: [
       {
         label: 'Erledigt',
-        value: done ?? 0,
+        value: progress?.resolved ?? 0,
         bgColorClass: 'bg-teal-600',
         textColorClass: 'text-teal-50',
       },
       {
         label: 'Offen',
-        value: progress?.available ?? 0,
+        value: progress?.open ?? 0,
         bgColorClass: 'bg-teal-950',
         textColorClass: 'text-teal-50',
       },
@@ -75,37 +69,31 @@ export const CampaignProgress = ({ challengeId }: Props) => {
     detailed: [
       {
         label: 'Behoben',
-        value: progress?.fixed ?? 0,
+        value: byResolution?.fixed ?? 0,
         bgColorClass: 'bg-teal-600',
         textColorClass: 'text-teal-50',
       },
       {
         label: 'Bereits behoben',
-        value: progress?.alreadyFixed ?? 0,
+        value: byResolution?.already_fixed ?? 0,
         bgColorClass: 'bg-blue-500',
         textColorClass: 'text-blue-50',
       },
       {
         label: 'Kein Fehler',
-        value: progress?.falsePositive ?? 0,
+        value: byResolution?.not_an_issue ?? 0,
         bgColorClass: 'bg-yellow-500',
         textColorClass: 'text-yellow-950',
       },
       {
-        label: 'Übersprungen',
-        value: progress?.skipped ?? 0,
-        bgColorClass: 'bg-orange-500',
-        textColorClass: 'text-orange-950',
-      },
-      {
         label: 'Zu schwierig',
-        value: progress?.tooHard ?? 0,
+        value: byResolution?.cant_complete ?? 0,
         bgColorClass: 'bg-red-500',
         textColorClass: 'text-red-50',
       },
       {
         label: 'Offen',
-        value: progress?.available ?? 0,
+        value: progress?.open ?? 0,
         bgColorClass: 'bg-teal-950',
         textColorClass: 'text-teal-50',
       },
