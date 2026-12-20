@@ -32,7 +32,7 @@ jobs:
           ASTRO_OUTPUT_MODE: "static"
           ASTRO_USE_NETLIFY_ADAPTER: "false"
         with:
-          # Astro 7 needs Node >= 22.23.4 (the action defaults to 20).
+          # Astro 7 needs Node >= 22.23.4. Pinned so it does not depend on the action default.
           node-version: 24
         # path: . # The root location of your Astro project inside the repository. (optional)
         # package-manager: pnpm@latest # The Node package manager that should be used to install dependencies and build your site. Automatically detected based on your lockfile. (optional)
