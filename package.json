@@ -47,7 +47,7 @@
     "@total-typescript/ts-reset": "^0.6.1",
     "@turf/turf": "^7.5.1",
     "@types/geojson": "^7946.0.16",
-    "astro": "^7.5.1",
+    "astro": "^7.5.2",
     "astro-heroicons": "^2.2.0",
     "date-fns": "^4.4.0",
     "maplibre-gl": "^5.24.2",
