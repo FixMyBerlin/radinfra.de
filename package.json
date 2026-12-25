@@ -77,6 +77,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1"
   },
   "overrides": {
+    "css-select": "^7.0.0",
     "css-what": "8.1.0",
     "tar": "^8.0.2",
     "@netlify/zip-it-and-ship-it": {
