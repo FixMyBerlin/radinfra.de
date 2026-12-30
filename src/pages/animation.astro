@@ -1,0 +1,67 @@
+---
+export const prerender = true
+//
+import AnimationApp from '@components/_page_animation/AnimationApp'
+import LayoutArticle from '@layouts/LayoutArticle.astro'
+import { getCollection } from 'astro:content'
+
+// Hidden campaigns are drafts or duplicates of a "(Mapillary)" one; without a challenge nobody can work on them.
+const campaigns = (await getCollection('remoteCampaigns')).flatMap(({ data }) =>
+  data.visibility !== 'hidden' && data.maprouletteChallenge.enabled
+    ? [
+        {
+          id: data.id,
+          title: data.title.replace(' (Mapillary)', '').replaceAll('`', ''),
+          challengeId: data.maprouletteChallenge.id,
+        },
+      ]
+    : [],
+)
+---
+
+<LayoutArticle title="Radinfrastruktur als Animation">
+  <div class="mx-auto max-w-7xl pb-16 lg:pr-5">
+    <header class="mb-6">
+      <h1
+        class="font-serif text-4xl leading-tight font-bold tracking-tight text-balance text-white sm:text-5xl"
+      >
+        Welche Radinfrastruktur gibt es bei dir?
+      </h1>
+      <p class="mt-3 max-w-prose text-lg leading-snug text-teal-100 sm:text-xl">
+        Radweg, Radfahrstreifen oder Fahrradstraße: Das Video zeigt, wie viele Kilometer es wovon
+        gibt. Wähle deine Stadt, deinen Landkreis oder einen Umkreis und teile das Ergebnis als
+        Video oder Bild.
+      </p>
+    </header>
+
+    <AnimationApp campaigns={campaigns} client:only="react" />
+
+    <dl class="mt-12 grid gap-8 text-teal-100 md:grid-cols-3">
+      <div>
+        <dt class="font-serif text-lg font-semibold text-white">Kilometer je Fahrtrichtung</dt>
+        <dd class="mt-1">
+          Ein Radweg für beide Richtungen zählt doppelt, genau wie in der{' '}
+          <a href="/statistik" class="underline underline-offset-4 hover:text-white">Statistik</a>.
+        </dd>
+      </div>
+      <div>
+        <dt class="font-serif text-lg font-semibold text-white">Frei verwenden und teilen</dt>
+        <dd class="mt-1">
+          Video und Bild stehen unter{' '}
+          <a
+            href="https://creativecommons.org/publicdomain/zero/1.0/deed.de"
+            class="underline underline-offset-4 hover:text-white">CC0</a
+          >. Du darfst sie ohne Rückfrage nutzen, verändern und veröffentlichen. Die Quellenangabe
+          im Bild muss erhalten bleiben.
+        </dd>
+      </div>
+      <div>
+        <dt class="font-serif text-lg font-semibold text-white">Woher die Daten kommen</dt>
+        <dd class="mt-1">
+          Dein Browser lädt die Wege und Grenzen von TILDA und die Suchergebnisse von Nominatim
+          (OpenStreetMap Foundation).
+        </dd>
+      </div>
+    </dl>
+  </div>
+</LayoutArticle>
