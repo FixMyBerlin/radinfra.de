@@ -52,7 +52,7 @@ export const Stage = ({ scene, paused }: Props) => {
         height={height}
         role="img"
         aria-label={`${scene.title}. ${summary}`}
-        className="h-auto max-h-[min(calc(100dvh-13rem),52rem)] min-h-80 max-w-full rounded-lg shadow-2xl ring-1 ring-white/10"
+        className="h-auto max-h-[clamp(20rem,calc(100dvh-13rem),52rem)] max-w-full rounded-lg shadow-2xl ring-1 ring-white/10"
         style={{ aspectRatio: `${width} / ${height}` }}
       />
       <div className="flex w-full max-w-xl items-center gap-3">
