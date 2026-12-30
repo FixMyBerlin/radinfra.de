@@ -5,6 +5,12 @@ import { download, exportImage, exportVideo, VideoNotSupportedError } from './ex
 import type { Scene } from './scene/createScene'
 import { primaryButton, progressStyles, secondaryButton } from './ui'
 
+// Firefox for Android has no video encoder. The page renders in the browser only, so this is safe here.
+const canCreateVideo = typeof VideoEncoder !== 'undefined'
+const noVideoText = /android/i.test(navigator.userAgent)
+  ? 'Dieser Browser kann keine Videos erzeugen. In Chrome für Android geht es.'
+  : 'Dieser Browser kann keine Videos erzeugen. Das geht in einem aktuellen Chrome, Edge, Firefox oder Safari.'
+
 type Props = {
   scene: Scene | undefined
   exporting: boolean
@@ -30,7 +36,7 @@ export const ExportButtons = ({ scene, exporting, setExporting }: Props) => {
       console.error('ERROR exporting animation', error)
       const text =
         error instanceof VideoNotSupportedError
-          ? 'Dieser Browser kann keine Videos erzeugen. Bitte nutze einen aktuellen Chrome, Edge oder Safari.'
+          ? noVideoText
           : 'Der Export ist fehlgeschlagen. Bitte versuche es noch einmal.'
       setMessage({ scene, text })
     }
@@ -54,40 +60,44 @@ export const ExportButtons = ({ scene, exporting, setExporting }: Props) => {
         </label>
       )}
       <div className="flex gap-2">
-        {/* One button for both, so the keyboard focus stays. */}
-        <button
-          type="button"
-          className={`${exporting ? secondaryButton : primaryButton} flex-1`}
-          disabled={!scene}
-          onClick={(event) => {
-            // The second click of a double click must not cancel.
-            if (event.detail > 1) return
-            if (exporting) abort.current?.abort()
-            else saveVideo()
-          }}
-        >
-          {exporting ? (
-            'Abbrechen'
-          ) : (
-            <>
-              <ArrowDownTrayIcon aria-hidden className="size-5" /> Video speichern
-            </>
-          )}
-        </button>
+        {canCreateVideo && (
+          // One button for both, so the keyboard focus stays.
+          <button
+            type="button"
+            className={`${exporting ? secondaryButton : primaryButton} flex-1`}
+            disabled={!scene}
+            onClick={(event) => {
+              // The second click of a double click must not cancel.
+              if (event.detail > 1) return
+              if (exporting) abort.current?.abort()
+              else saveVideo()
+            }}
+          >
+            {exporting ? (
+              'Abbrechen'
+            ) : (
+              <>
+                <ArrowDownTrayIcon aria-hidden className="size-5" /> Video speichern
+              </>
+            )}
+          </button>
+        )}
         {!exporting && (
           <button
             type="button"
-            className={secondaryButton}
+            className={canCreateVideo ? secondaryButton : `${primaryButton} flex-1`}
             disabled={!scene}
             onClick={() => {
               abort.current = null
               save(() => exportImage(scene!))
             }}
           >
-            <PhotoIcon aria-hidden className="size-5" /> Bild
+            <PhotoIcon aria-hidden className="size-5" />{' '}
+            {canCreateVideo ? 'Bild' : 'Bild speichern'}
           </button>
         )}
       </div>
+      {!canCreateVideo && <p className="text-sm text-teal-100">{noVideoText}</p>}
       <p role="status" className="text-sm text-teal-200 empty:hidden">
         {message?.scene === scene ? message?.text : undefined}
       </p>
